@@ -46,6 +46,11 @@ class ZegoService {
   /// v5.0：A 端起自建 VPIO 全双工链路（系统 VoiceProcessingIO 采集/播放 + ZEGO 自定义音频 IO）。
   bool _vpioCapture = false;
 
+  /// 7.0：B 端预选的通话走向（服务层自己消化 `type=mode` 信令后落到这里，
+  /// 这样 A 端界面即使把 onSignalReceived 用来收 invite，也不会漏掉模式）。
+  String peerModeValue = 'demo';
+  void Function(String mode)? onPeerModeChanged;
+
   /// 正在拉取的远端流，避免重复开拉
   final Set<String> _playingStreams = <String>{};
 
@@ -221,6 +226,15 @@ class ZegoService {
         // 7.0：在线心跳单独消化，不往界面冒信号
         if (data['type'] == 'hb') {
           _instance._peerLastHb = DateTime.now().millisecondsSinceEpoch;
+          continue;
+        }
+        // 7.0：B 端预选模式，服务层直接落库（A 端点拨出键时按它决定真拨还是走 Zego）
+        if (data['type'] == 'mode') {
+          final String m =
+              (data['mode'] ?? 'demo').toString() == 'real' ? 'real' : 'demo';
+          _instance.peerModeValue = m;
+          Globals.peerMode = m;
+          _instance.onPeerModeChanged?.call(m);
           continue;
         }
         // 线路切换相关信令在服务层内部消化，不打扰界面

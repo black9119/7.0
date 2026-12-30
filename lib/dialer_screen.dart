@@ -37,14 +37,9 @@ class _DialerScreenState extends State<DialerScreen> {
     super.initState();
     // 7.0：A 端一进 App 就常驻房间 —— B 端那盏「A 端在线」灯和
     // 「B 端预选真实/演示」的信令都靠这条链路，不等拨号才登录。
-    final ZegoService z = ZegoService();
-    z.onSignalReceived = (Map<String, dynamic> d) {
-      if ((d['type'] ?? '').toString() == 'mode') {
-        Globals.peerMode =
-            (d['mode'] ?? 'demo').toString() == 'real' ? 'real' : 'demo';
-      }
-    };
-    unawaited(z.loginRoom('A_User'));
+    // 模式信令由 ZegoService 自己消化（onPeerModeChanged），这里不抢 onSignalReceived，
+    // 免得 A 端通话页把它覆盖掉之后又漏掉 B 端改的模式。
+    unawaited(ZegoService().loginRoom('A_User'));
   }
 
   void _pressKey(String digit) {
