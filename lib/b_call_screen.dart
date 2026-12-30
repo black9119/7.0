@@ -644,7 +644,6 @@ class _BCallScreenState extends State<BCallScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _buildModePanel(),
-        _buildPeerPanel(),
         _buildIdPanel(),
       ],
     );
@@ -668,52 +667,76 @@ class _BCallScreenState extends State<BCallScreen> {
     final bool demo = _mode != 'real';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GlassPanel(
-        tint: const Color(0x16FFFFFF),
-        blur: 28,
-        radius: const BorderRadius.all(Radius.circular(14)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              const Text(
-                '下一通怎么走',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 15),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                '先在这里选，再让 A 端点系统拨号盘的拨出键',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 11),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _modeButton(
-                      label: '演示通话',
-                      sub: '不拨运营商 · 走 Zego',
-                      selected: demo,
-                      color: const Color(0xFF0A84FF),
-                      onTap: () => _setMode('demo'),
-                    ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
+        decoration: BoxDecoration(
+          // 7.0.1：B 端是深色底，原来的半透明白底太淡，实机几乎看不见第二个按钮，
+          // 这里改成实色深灰卡片 + 高对比按钮，一眼就能看出有两个选项。
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x33FFFFFF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                const Text(
+                  '下一通怎么走',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _modeButton(
-                      label: '真实电话',
-                      sub: '放行运营商 · 真拨',
-                      selected: !demo,
-                      color: const Color(0xFF34C759),
-                      onTap: () => _setMode('real'),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'B 端先选',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.4),
+                    fontSize: 11,
                   ),
-                ],
+                ),
+                const Spacer(),
+                _buildPeerDot(),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _modeButton(
+                    label: '演示通话',
+                    sub: '不拨运营商 · 走 Zego',
+                    selected: demo,
+                    color: const Color(0xFF0A84FF),
+                    onTap: () => _setMode('demo'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _modeButton(
+                    label: '真实电话',
+                    sub: '放行运营商 · 真拨',
+                    selected: !demo,
+                    color: const Color(0xFF34C759),
+                    onTap: () => _setMode('real'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              demo
+                  ? '当前：演示通话 —— A 端点拨出键后不真拨，直接进 Zego 语音'
+                  : '当前：真实电话 —— A 端点拨出键就是运营商真拨',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.55),
+                fontSize: 11,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -730,32 +753,46 @@ class _BCallScreenState extends State<BCallScreen> {
       onTap: onTap,
       pressedScale: 0.97,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        height: 68,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.9) : const Color(0x22FFFFFF),
+          color: selected ? color : const Color(0xFF2C2C2E),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? color : const Color(0x33FFFFFF),
+            color: selected ? Colors.white : const Color(0x4DFFFFFF),
             width: selected ? 2 : 1,
           ),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (selected) ...<Widget>[
+                  const Icon(CupertinoIcons.checkmark_alt,
+                      color: Colors.white, size: 15),
+                  const SizedBox(width: 3),
+                ],
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               sub,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: selected ? Colors.white : const Color(0x99FFFFFF),
-                fontSize: 11,
+                color: selected
+                    ? Colors.white.withOpacity(0.9)
+                    : Colors.white.withOpacity(0.45),
+                fontSize: 10.5,
               ),
             ),
           ],
@@ -764,36 +801,33 @@ class _BCallScreenState extends State<BCallScreen> {
     );
   }
 
-  /// 对端（A 端）在线指示灯：灯绿=A 端在房间里并有心跳，灯红=离线
-  Widget _buildPeerPanel() {
+  /// 对端（A 端）在线指示灯：绿=A 端在房间里并有心跳，红=离线
+  Widget _buildPeerDot() {
     final Color dot = _peerOnline ? _green : _red;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              color: dot,
-              shape: BoxShape.circle,
-              boxShadow: <BoxShadow>[
-                BoxShadow(color: dot.withOpacity(0.6), blurRadius: 6),
-              ],
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: dot,
+            shape: BoxShape.circle,
+            boxShadow: <BoxShadow>[
+              BoxShadow(color: dot.withOpacity(0.6), blurRadius: 6),
+            ],
           ),
-          const SizedBox(width: 8),
-          Text(
-            _peerOnline ? 'A 端在线' : 'A 端离线',
-            style: TextStyle(
-              color: _peerOnline ? _green : _red,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          _peerOnline ? 'A 端在线' : 'A 端离线',
+          style: TextStyle(
+            color: dot,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

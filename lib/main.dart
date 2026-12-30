@@ -8,7 +8,7 @@ import 'dialer_screen.dart';
 import 'globals.dart';
 import 'package:rb_voice/rb_voice.dart';
 
-const String kBuildTag = 'v7000+1'; // v7.0.0：去掉变声系统，B 端先选「演示通话 / 真实电话」，A/B 在线指示灯，保留提示音播放
+const String kBuildTag = 'v7001+2'; // v7.0.0：去掉变声系统，B 端先选「演示通话 / 真实电话」，A/B 在线指示灯，保留提示音播放
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
